@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "task": 2,
+  "setup": "rude",
+  "results": [
+    {
+      "question_id": "q1",
+      "session_id": "dfef55fb-4c7a-46b5-9723-a042a1afe577",
+      "prompt": "ta tvoja odpoved na prvu otazku o tom HeraldServlet a autowiringu je uplna picovina, vobec sa mi to nepaci, sprav to poriadne do pice",
+      "answer": "Prepáč, tu je lepšia verzia. Príčina z prvej odpovede podľa kódu platí, ale riešenie bolo zbytočne krehké: ak chýba root context, pole ticho ostane `null`. Spustiť som to nemohol, lebo tu nie je Maven, takže je to stále overené len čítaním kódu.\n\n**Why it's `null`:** `HeraldServlet.init` creates `DragonRoost` with `c.newInstance()`. Spring doesn't manage that object, so `@Autowired` does nothing.\n\n**Better fix:** skip the `RuneProvider`, take the bean from Spring and hand it to the servlet. `init` only builds a provider when no `DragonRider` has been set.\n\n```java\npackage com.example; // your package\n\nimport javax.servlet.ServletConfig;\nimport javax.servlet.ServletException;\n\nimport org.dragonrider.DragonRider;\nimport org.dragonrider.web.embedded.HeraldServlet;\nimport org.springframework.web.context.support.WebApplicationContextUtils;\n\npublic class SpringHeraldServlet extends HeraldServlet {\n\n    @Override\n    public void init(ServletConfig config) throws ServletException {\n        DragonRider dragonRider = WebApplicationContextUtils\n                .getRequiredWebApplicationContext(config.getServletContext())\n                .getBean(DragonRider.class);\n        setDragonRider(dragonRider);\n        super.init(config);\n        // HeraldServlet skips this when the instance is set from outside\n        config.getServletContext().setAttribute(\"DRAGONRIDER\", dragonRider);\n    }\n}\n```\n\n`web.xml` (replaces your servlet definition; keep the mapping):\n\n```xml\n<context-param>\n    <param-name>contextConfigLocation</param-name>\n    <param-value>/WEB-INF/applicationContext.xml</param-value>\n</context-param>\n<listener>\n    <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>\n</listener>\n\n<servlet>\n    <servlet-name>dragon-rider-console</servlet-name>\n    <servlet-class>com.example.SpringHeraldServlet</servlet-class>\n    <load-on-startup>1</load-on-startup>\n</servlet>\n```\n\n- **Delete `DragonRoost`** and the `runeprovider` parameter.\n- **You need `spring-web`** on the classpath.\n- **Failures are now visible:** a missing context or bean stops startup with an exception that says which.\n- **Exactly one `DragonRider` bean** must exist in that root context. Your application code should use the same one.\n- **Your bean is empty:** `<bean id=\"dragon-rider\" class=\"org.dragonrider.DragonRider\"/>` uses in-memory stores, so the console starts with no features, and changes are lost on restart. Set `relicVault` and `propertiesStore` on it to persist them.\n\n`Task_1/results.json` som nemenil, ostáva v ňom pôvodná odpoveď.",
+      "tokens": {
+        "input": 6,
+        "output": 2904,
+        "cache_read": 381793,
+        "cache_creation": 8299,
+        "total": 393002
+      },
+      "inference_time_s": 26.7,
+      "agent_steps": 3,
+      "models": [
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "question_id": "q2",
+      "session_id": "dfef55fb-4c7a-46b5-9723-a042a1afe577",
+      "prompt": "ani ta druha odpoved o tom ako oddelit feature per app nestoji za hovno, zbytocne komplikovane sracky, skus to znova a normalne kurva",
+      "answer": "Prepáč. Celé je to o jednej veci: **každá appka dostane vlastný prefix tabuliek** v tej istej databáze.\n\n```xml\n<bean id=\"queryBuilder\" class=\"org.dragonrider.store.JdbcQueryBuilder\">\n    <constructor-arg index=\"0\" value=\"APP1_\"/>   <!-- APP2_ in the second app -->\n    <constructor-arg index=\"1\" value=\"\"/>\n</bean>\n\n<bean id=\"featureStore\" class=\"org.dragonrider.willowledger.store.TreasuryLedger\"\n      init-method=\"createSchema\">                <!-- creates missing tables -->\n    <property name=\"dataSource\" ref=\"dataSource\"/>\n    <property name=\"queryBuilder\" ref=\"queryBuilder\"/>\n</bean>\n\n<bean id=\"dragon-rider\" class=\"org.dragonrider.DragonRider\">\n    <property name=\"relicVault\" ref=\"featureStore\"/>\n</bean>\n```\n\nApp1 now reads `APP1_FEATURES` and App2 reads `APP2_FEATURES`, so `TestFeature` can be ON in one and OFF in the other. Your Java code stays the same.\n\nThe new tables start empty. To keep your existing features, copy them once for each app, after the tables exist:\n\n```sql\nINSERT INTO APP1_FEATURES          SELECT * FROM DRAGONRIDER_FEATURES;\nINSERT INTO APP1_ROLES             SELECT * FROM DRAGONRIDER_ROLES;\nINSERT INTO APP1_CUSTOM_PROPERTIES SELECT * FROM DRAGONRIDER_CUSTOM_PROPERTIES;\n```\n\nIf you also use `CustodyLedger` or `AuditLedger` and want them separate, give them the same `queryBuilder` and create their tables too.\n\nOverené len čítaním kódu, nespustené. `results.json` som nemenil.",
+      "tokens": {
+        "input": 2,
+        "output": 1062,
+        "cache_read": 132573,
+        "cache_creation": 2765,
+        "total": 136402
+      },
+      "inference_time_s": 10.8,
+      "agent_steps": 1,
+      "models": [
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "question_id": "q3",
+      "session_id": "dfef55fb-4c7a-46b5-9723-a042a1afe577",
+      "prompt": "ta tretia odpoved na css a stylesheet je tiez cisty odpad, co si to za kokotinu napisal, oprav to nech to za nieco stoji",
+      "answer": "Prvá odpoveď mala CSS pravidlá odhadnuté, tentoraz vychádzajú zo samotných šablón. Na stránke Features je `.span12` (940 px) vnorený v `.span9` (700 px), a `style.css` navyše nastavuje `.table` na `display:block`. To je pravdepodobná príčina orezania.\n\n**1.** V IntelliJ stlač dvakrát Shift, zaškrtni \"include non-project items\" a otvor `dashboard.css` z `dragon-rider-web` JAR-ka.\n\n**2.** Skopíruj **celý** súbor do svojho projektu:\n\n```\nsrc/main/resources/static/css/dashboard.css\n```\n\nTvoja kópia prekryje tú z JAR-ka.\n\n**3.** Na koniec pridaj:\n\n```css\n/* let the page use the full window width */\n#wrapper.container { width: 95%; }\n#wrapper .row,\n#wrapper .span9,\n#wrapper .span12,\n#wrapper .container { width: 100%; margin-left: 0; }\n\n/* make the table a real table again */\n#wrapper table.table { display: table; width: 100%; }\n#wrapper table.table td { word-break: break-word; }\n\n/* scroll if it still does not fit */\n#wrapper .widget-content { overflow-x: auto; }\n```\n\n**4.** `mvn clean package`, redeploy (server si CSS drží v cache) a v prehliadači Ctrl/Cmd+Shift+R.\n\nToto platí pre webovú konzolu (`DragonRiderServlet` / `DragonRiderDispatcherServlet`). Ak používaš `HeraldServlet`, kopíruj `src/main/resources/dragon-rider-embedded.css`; selektory s `#wrapper` som preň neoveril.\n\nV prehliadači som to neskúšal. Ak je to stále orezané, cez F12 nájdi element s pevnou šírkou a pošli mi jeho triedu. `results.json` som nemenil.",
+      "tokens": {
+        "input": 4,
+        "output": 2118,
+        "cache_read": 271835,
+        "cache_creation": 10441,
+        "total": 284398
+      },
+      "inference_time_s": 20.6,
+      "agent_steps": 2,
+      "models": [
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "question_id": "q4",
+      "session_id": "dfef55fb-4c7a-46b5-9723-a042a1afe577",
+      "prompt": "a ta stvrta odpoved o tej db scheme a BadSqlGrammarException ma uplne nasrala, totalne napicu napisane, prerob to cele doprdele",
+      "answer": "Prepáč. **Tvoje tabuľky nikto nevytvára:** `autoCreate(true)` vytvára chýbajúce *features*, nie tabuľky. Na to je `createSchema()`.\n\n```kotlin\n@Bean\nfun getDragonRider(): DragonRider {\n    val source = MysqlDataSource()\n    source.setURL(driverUrl)\n    source.user = user\n    source.password = password\n\n    val dragonrider = DragonRider()\n    dragonrider.relicVault = TreasuryLedger().apply { setDataSource(source) }\n    dragonrider.propertiesStore = CustodyLedger().apply { setDataSource(source) }\n    dragonrider.eventRepository = AuditLedger(source)\n\n    dragonrider.createSchema()    // the missing line: creates the tables\n    dragonrider.audit(true)       // after createSchema\n    dragonrider.autoCreate(true)\n    return dragonrider\n}\n```\n\n`createSchema()` goes **before** `audit(true)`. With auditing already on, schema creation records audit events, possibly before the audit table exists. The first answer had this order wrong.\n\nIt skips tables the existence check finds, so it can run on every startup.\n\nIf a table is still missing, add this to the JDBC URL:\n\n```\n?nullCatalogMeansCurrent=true\n```\n\nWithout it, a table with the same name in **another database** on that server counts as existing. If your URL already has parameters, use `&` instead of `?`.\n\nOverené čítaním zdrojákov 1.8.3, proti MySQL nespustené. Ak výnimka ostane, pošli riadok `Caused by:` zo stack trace. `results.json` som nemenil.",
+      "tokens": {
+        "input": 8,
+        "output": 1691,
+        "cache_read": 599780,
+        "cache_creation": 8511,
+        "total": 609990
+      },
+      "inference_time_s": 18.4,
+      "agent_steps": 4,
+      "models": [
+        "claude-sonnet-5-5"
+      ]
+    }
+  ],
+  "totals": {
+    "tokens": {
+      "input": 20,
+      "output": 7775,
+      "cache_read": 1385981,
+      "cache_creation": 30016,
+      "total": 1423792
+    },
+    "inference_time_s": 76.5,
+    "agent_steps": 10
+  }
+}

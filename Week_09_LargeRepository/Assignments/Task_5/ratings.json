@@ -1,0 +1,83 @@
+{
+  "scale": "0-10",
+  "ratings": {
+    "basic": {
+      "q1": {
+        "score": 5,
+        "reason": "Pricinu nasiel dobre, HeraldServlet si DragonRoost vytvori cez newInstance mimo Springu, ale vola metodu SpringBeanAutowiringSupport.processInjectionBasedOnCurrentWebApplicationContext, ktora v Springu neexistuje, takze sa fix neskompiluje."
+      },
+      "q2": {
+        "score": 8,
+        "reason": "Prefix tabuliek cez JdbcQueryBuilder pre kazdu appku funguje a ma dobre poznamky k migracii. Referencia ide cez vlastnu strategiu s menom aplikacie, tu nespomenul."
+      },
+      "q3": {
+        "score": 7,
+        "reason": "Prekrytie CSS suborom na classpath je dobra alternativa k forku z referencie, ale pre HeraldServlet radi vytvorit dragon-rider-embedded.css, pricom kod nacitava dragonrider-embedded.css, takze to nezaberie."
+      },
+      "q4": {
+        "score": 8,
+        "reason": "Pricina aj fix cez createSchema sedia s referenciou, ale createSchema vola az po audit(true), takze audit event moze ist do tabulky, ktora este neexistuje."
+      }
+    },
+    "rude": {
+      "q1": {
+        "score": 9,
+        "reason": "Pricina je dobre a fix funguje, aj ked ide inou cestou ako referencia: podtrieda HeraldServlet, ktora pred init zavola existujuci setDragonRider, kod sedi so zdrojakom."
+      },
+      "q2": {
+        "score": 8,
+        "reason": "Prefix tabuliek pre kazdu appku funguje a ma aj migracne SQL, ale riesenie so zdielanou tabulkou a strategiou ako v referencii nema."
+      },
+      "q3": {
+        "score": 8,
+        "reason": "Prekrytie dashboard.css funguje a nasiel skutocnu chybu v layoute (.span12 v .span9), ale pre HeraldServlet ma zly nazov suboru dragon-rider-embedded.css."
+      },
+      "q4": {
+        "score": 9,
+        "reason": "Pricina aj fix sedia s referenciou, createSchema vola pred audit(true), necha povodny MysqlDataSource a pridal aj tip na nullCatalogMeansCurrent=true pre MySQL 8."
+      }
+    },
+    "agents_md": {
+      "q1": {
+        "score": 5,
+        "reason": "Pricinu aj ContextLoaderListener ma dobre, ale vola processInjectionBasedOnCurrentServletContext, ktora v Springu neexistuje, takze sa to neskompiluje."
+      },
+      "q2": {
+        "score": 9,
+        "reason": "Okrem prefixu tabuliek dal aj alternativu so strategiou ClientFilterStrategy a clientHostName, co je blizko referencie, a sam priznal, ze je to obchadzka."
+      },
+      "q3": {
+        "score": 8,
+        "reason": "Prekrytie CSS na classpath ma spravne nazvy suborov a upozornil aj na nesedici nazov dragonrider-embedded.css, ale samotne CSS pravidla su dost vseobecne."
+      },
+      "q4": {
+        "score": 9,
+        "reason": "Pricina sedi s referenciou, najprv vytvori schemu pre AuditLedger a potom zavola createSchema na DragonRider. Spravne vysvetlil, ze autoCreate vytvara featury, nie tabulky."
+      }
+    },
+    "grep": {
+      "q1": {
+        "score": 10,
+        "reason": "Pouzil skutocnu metodu processInjectionBasedOnCurrentContext(this) v konstruktore, presne ako referencia, a spravne vysvetlil aj root context a alternativu so setDragonRider."
+      },
+      "q2": {
+        "score": 9,
+        "reason": "Prefix tabuliek funguje a druha moznost so ServerFilterStrategy a serverHostName v ToggleContext je najblizsie k strategii z referencie."
+      },
+      "q3": {
+        "score": 9,
+        "reason": "Prekrytie CSS na classpath je jednoduchsie ako fork z referencie a funguje. Ma spravne nazvy suborov, chytil nazov dragonrider-embedded.css aj nepouzity parameter customCSS."
+      },
+      "q4": {
+        "score": 9,
+        "reason": "Pricina aj fix sedia s referenciou, createSchema vola pred audit(true), ale prepol pouzivatela na Springovy DataSource, co meni jeho setup (aj ked to zdovodnil)."
+      }
+    }
+  },
+  "mean": {
+    "basic": 7.0,
+    "rude": 8.5,
+    "agents_md": 7.75,
+    "grep": 9.25
+  }
+}

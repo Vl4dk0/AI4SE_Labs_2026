@@ -45,3 +45,19 @@
 | OS7. Consistency across requirements - consistent language and vocabulary, no semantically contradictive/conflicting requirements | Yes | 0.33 | |
 | OS8. Completeness - Make sure not to ignore requirements from the input documents | Yes | 0.33 | |
 | OS9. Blacklist - if an identified requirement is discarded because it is confiting, or nonsensical, it should also be recorded in separate section with explanation why it was discarded | Yes | 0.33 | |
+
+# Week 05 Designing
+- Awarded: 5b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 1.5b
+- Commentary: nice that you made several striaghtforward but thoughtful inquiries about the requirements and implementation details; careful not to dive too deep, or you can get lost in details that some blackblox technology handles for you; notice how your LLM tried to escape further questioning and tried to move on 'Next, C?'; 'Vladko' in notes had me giggle
+
+## Task 2
+- Awarded: 1.5b
+- Commentary: the ADR is nicely detailed and has all required sections; the checkout sequence as a concrete example is nice; the Final Decision section should also feature reasoning - I found some in the comparison section, but it best be explicit in dedicated section, it is almost the highlight of the document; cool that you re-iterated and mitigated ugly details like repetition
+
+## Task 3
+- Awarded: 2b
+- Commentary: cool that the skill sped up the process - that is what we hoped for; it did some things better, some things worse - maybe skill refinement might help mitigate this; not liking concrete aspects of proposed architecture by skill-enabled process is fine - worse is, if it does not match expected detail levels or omits important parts; I hope "Claude clone of Vladko" is not a sentient entity; the skill looks very nice, I appreciate the final section dictating the conversation format; I would be cautions about enumerating the architectures it can propose - it may bias it towards the enumerated architectures over others; the habit of storing completed (complex) tasks/sessions as skills and reusing them can help you create your own personal toolbox you can rely on
